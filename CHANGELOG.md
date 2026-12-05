@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- ADR-015 aceita em 05/12/2026: SemVer por repositório no catálogo de módulos, release somente de commit aprovado pelos Quality Gates do catálogo e consumo pelo SHA completo.
+
 ### Documentation & Governance CI
 
 - Validador `scripts/governance_checks.py` (somente biblioteca padrão do Python) com os gates G01–G08 e verificação separada de links externos, com proteção contra acesso a endereços internos, executável localmente e pela pipeline.

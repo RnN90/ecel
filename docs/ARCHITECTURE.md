@@ -33,6 +33,6 @@ LICENSE, NOTICE e arquivos de colaboração em `.github/` também se repetem nos
 | ADR-003 | Baseline Terraform e desafios de console | O CI valida a baseline e não reverte mudanças intencionais do participante |
 | ARCH-REPO | Quatro repositórios e Incremental Shared Modules | Catálogo de módulos desde o início; módulos criados por necessidade concreta |
 | ADR-011 | Comandos de Quality Gates compartilhados | Uma única implementação distribuída de forma verificável, sem frameworks concorrentes |
-| ADR-015 (proposta) | SemVer por repositório para o catálogo de módulos | Sem release ou tag até a aprovação da proposta |
+| ADR-015 | SemVer por repositório para o catálogo de módulos (aceita em 05/12/2026) | Release somente de commit da `main` aprovado pelos Quality Gates do catálogo; LABs consomem pelo SHA completo do commit do release |
 
 Decisões específicas de um LAB são registradas no próprio repositório do LAB. Este documento não amplia autorizações de CI ou cloud.
