@@ -1,0 +1,26 @@
+# Validação de documentação e governança. Links externos executam por dispatch na main.
+name: CI
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  governance:
+    if: github.ref == 'refs/heads/main'
+    name: governance
+    runs-on: ubuntu-26.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Validator self-tests
+        run: python3 -B -m unittest discover -s tests -v
+      - name: Documentation & Governance gates
+        run: python3 -B scripts/governance_checks.py
+      - name: Links externos da main
+        if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main'
+        run: python3 -B scripts/governance_checks.py --external-links

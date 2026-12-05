@@ -1,0 +1,23 @@
+# Changelog
+
+## Unreleased
+
+### Documentation & Governance CI
+
+- Validador `scripts/governance_checks.py` (somente biblioteca padrão do Python) com os gates G01–G08 e verificação separada de links externos, com proteção contra acesso a endereços internos, executável localmente e pela pipeline.
+- G07 Secret Scanning DEFERRED: o scanner completo está suspenso por vulnerabilidades no binário disponível; um controle compensatório de alta confiança continua ativo.
+- Workflow `governance-ci.yml` somente por `workflow_dispatch`, com `contents: read`, checkout fixado por SHA e sem secrets, OIDC, cache ou artifacts.
+- Testes positivos e negativos do validador em `tests/`.
+- Engineering Standards: pipelines proporcionais por repositório e workflows iniciados por `workflow_dispatch`; estado da homologação do Quality Framework atualizado.
+
+### Revisão final de engenharia
+
+- Governança passa a conter somente documentação: o Quality Framework, a fixture sintética, `metadata.json`, `policy/` e os demais arquivos do template foram removidos, pois este repositório não tem código a validar.
+- README, programa, arquitetura e Engineering Standards reestruturados; Security, Lifecycle e FinOps Standards organizados em seções próprias.
+
+### Histórico anterior
+
+- Bootstrap inicial e política de documentação preservados no histórico.
+- Localização integral da prosa e preservação da terminologia técnica.
+- Consolidação de padrões globais, roadmap e catálogo, com referências às fontes oficiais.
+- Framework, pins, locks, licenças e fixtures técnicas preservados. Sem release, Deployment ou ativação de Workflow.
