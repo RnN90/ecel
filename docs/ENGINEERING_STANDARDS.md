@@ -110,10 +110,24 @@ A coluna Azure descreve equivalência de design; a implementação Azure corresp
 ## FinOps Standards
 
 - Nome lógico: `ecel-<provider>-<lab>-<environment>-<component>`, adaptado aos limites de cada serviço.
-- Tags obrigatórias: `program=ECEL`, `lab_id`, `environment`, `owner`, `cost_center`, `data_classification=synthetic`; `managed_by` e `baseline_version` quando úteis. Lifecycle sob demanda (On-Demand Infrastructure Lifecycle Management): a infraestrutura de LAB fica provisionada até o owner solicitar o cleanup, sem janela de execução, expiração ou destruição automática. Sem dados sensíveis em nomes ou tags.
+- Tags obrigatórias em recursos cloud de LABs: `program=ECEL`, `lab_id`, `environment`, `owner`, `cost_center`, `data_classification=synthetic`; `managed_by` e `baseline_version` quando úteis. Projetos enterprise e plataformas substituem `lab_id` por `project_id` nas tags aplicáveis. Lifecycle sob demanda (On-Demand Infrastructure Lifecycle Management): a infraestrutura fica provisionada até o owner solicitar o cleanup, sem janela de execução, expiração ou destruição automática. Sem dados sensíveis em nomes ou tags.
 - Cada LAB documenta custos esperados em repouso e em atividade, premissas regionais, retenções técnicas (logs, filas, soft delete e saved plans), orçamento, alertas, método de cleanup solicitado pelo owner e auditoria de resíduos. Retenção técnica não é expiração operacional do LAB.
 - Free Tier não é premissa. Alertas de orçamento não são spending caps.
 - Limites de retenção, concorrência, retries e consumo de tokens de IA derivam de requisitos reais.
+
+## Metadata de Projeto, Perfis e Compatibilidade
+
+O schema normativo de metadata (`schema_version = 2`, mantido oficialmente no [ecel-template](https://github.com/RnN90/ecel-template)) suporta quatro perfis (`project_type`) de forma *fail-closed* e sem fallbacks permissivos:
+
+| Perfil (`project_type`) | Finalidade | Base comum (`schema_version = 2`, `program`, `project_type`, `project_id`, `owner`, `data_classification = "synthetic"`) | Atributos de deployment / FinOps (`environment`, `cost_center`, `budget_usd > 0`, `region` ou `regions`) | `lab_id` |
+| --- | --- | --- | --- | --- |
+| `lab` | LABs educacionais (ex.: `AWS-001`, `AZURE-001`) | Obrigatório | Obrigatório | Obrigatório |
+| `enterprise` | Projetos corporativos (ex.: `ECEL — AI Gateway Enterprise Platform`) | Obrigatório | Obrigatório | Proibido |
+| `platform` | Plataformas compartilhadas e fundações | Obrigatório | Obrigatório | Proibido |
+| `module-catalog` | Catálogos independentes de módulos Terraform (`ecel-modules`) | Obrigatório | Não exigido | Proibido |
+
+- **Separação de camadas:** (1) *metadata normativo do projeto* (`metadata.json` / `foundation.rego`); (2) *tags e labels de recursos cloud* (`tags` / `default_tags`); (3) *metadata de ambientes de deployment*; (4) *contratos de módulos Terraform* (módulos reutilizáveis nunca exigem `lab_id` ou `project_type`); e (5) *metadata de fixtures de teste*.
+- **Compatibilidade legada:** consumidores existentes (`AWS-001` com `lab.rego` própria e `AZURE-001`) preservam seus contratos históricos por adoção **opt-in** de snapshots, sem migração compulsória nem inferência permissiva de `schema_version` ausente.
 
 ## Assessment
 
