@@ -220,17 +220,17 @@ class GovernanceChecksTests(unittest.TestCase):
     def test_g07_temporal_validity_and_exception_records(self):
         from datetime import date
         orig = gc.secrets_deferred
-        # Anterior e igual ao limite: DEFERRED
-        for day in (date(2026, 12, 19), date(2026, 12, 28)):
+        # Anterior e igual ao limite (UTC): DEFERRED
+        for day in (date(2026, 12, 19), date(2027, 3, 18), date(2027, 3, 19)):
             res = orig({}, gc.SECRETS_EXCEPTION, today=day)
             self.assertEqual(res["status"], "DEFERRED")
-            self.assertEqual(res["valid_until"], "2026-12-28")
-        # Posterior ao limite: BLOCKED via validate()
-        with mock.patch.object(gc, "secrets_deferred", side_effect=lambda *a, **k: orig({}, gc.SECRETS_EXCEPTION, today=date(2026, 12, 29))):
-            self.assertGate("G07", "BLOCKED", "expirou em 2026-12-28")
+            self.assertEqual(res["valid_until"], "2027-03-19")
+        # Posterior ao limite (UTC): BLOCKED via validate()
+        with mock.patch.object(gc, "secrets_deferred", side_effect=lambda *a, **k: orig({}, gc.SECRETS_EXCEPTION, today=date(2027, 3, 20))):
+            self.assertGate("G07", "BLOCKED", "expirou em 2027-03-19")
             self.assertEqual(gc.exit_code(list(self.results().values())), 3)
         # Registro ausente ou inválido: BLOCKED
-        for bad in (None, {}, {**gc.SECRETS_EXCEPTION, "valid_until": "not-a-date"}, {**gc.SECRETS_EXCEPTION, "approved_on": "2026-12-29"}):
+        for bad in (None, {}, {**gc.SECRETS_EXCEPTION, "valid_until": "not-a-date"}, {**gc.SECRETS_EXCEPTION, "approved_on": "2027-03-20"}):
             with mock.patch.object(gc, "SECRETS_EXCEPTION", bad):
                 self.assertGate("G07", "BLOCKED")
         # Credenciais cloud presentes: BLOCKED

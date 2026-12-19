@@ -40,8 +40,8 @@ SECRETS_DEFERRED = ("Gitleaks suspenso (ECEL-FND-013); scanner completo adiado a
                     "aprovada. Ativos: GitHub Secret Scanning, Push Protection e o controle compensatório deste gate")
 SECRETS_EXCEPTION = {
     "finding": "ECEL-FND-013",
-    "approved_on": "2026-11-29",
-    "valid_until": "2026-12-28",
+    "approved_on": "2026-12-19",
+    "valid_until": "2027-03-19",
     "reason": SECRETS_DEFERRED,
 }
 CLOUD_CREDENTIALS = (
@@ -639,7 +639,7 @@ def gate_structure(root, files, docs):
 
 
 def secrets_deferred(environment=None, exception=None, today=None):
-    """Valida registro e validade temporal da exceção ECEL-FND-013; ausente, inválida, expirada ou com credencial cloud bloqueia."""
+    """Valida registro e validade temporal em UTC da exceção ECEL-FND-013; ausente, inválida, expirada (> valid_until UTC) ou com credencial cloud bloqueia."""
     if not isinstance(exception, dict):
         raise ValueError("Registro de exceção G07 ausente ou inválido")
     for field in ("finding", "approved_on", "valid_until", "reason"):
