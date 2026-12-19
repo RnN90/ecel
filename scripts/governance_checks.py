@@ -10,6 +10,7 @@ o exit 0 indica que nenhum gate executado falhou ou bloqueou; a conformidade int
 quando nenhum gate está DEFERRED, e o relatório declara isso separadamente.
 """
 import argparse
+from datetime import date, datetime, UTC
 import ipaddress
 import json
 import os
@@ -32,11 +33,22 @@ MAX_TEXT_BYTES = 1 << 20  # Arquivos maiores não são lidos (G08 os reprova).
 MAX_MERMAID_LINE = 500
 EXTERNAL = {"max_links": 100, "budget_seconds": 120, "timeout_seconds": 10, "max_redirects": 3}
 
-# G07: o scanner Gitleaks 8.24.3 está suspenso (ECEL-FND-013: vulnerabilidades CRITICAL e HIGH no binário,
-# sem release corrigida). O gate fica DEFERRED e executa somente um controle compensatório de alta confiança,
-# que NÃO equivale ao Gitleaks: não cobre entropia, histórico Git nem o conjunto completo de regras.
+# G07: o scanner Gitleaks está suspenso (ECEL-FND-013: vulnerabilidades CRITICAL e HIGH no binário
+# 8.24.3 e na candidata 8.30.1). O gate fica DEFERRED dentro do prazo aprovado e executa controle compensatório
+# de alta confiança, que NÃO equivale ao Gitleaks: não cobre entropia, histórico Git nem o conjunto completo de regras.
 SECRETS_DEFERRED = ("Gitleaks suspenso (ECEL-FND-013); scanner completo adiado até versão corrigida ou alternativa "
                     "aprovada. Ativos: GitHub Secret Scanning, Push Protection e o controle compensatório deste gate")
+SECRETS_EXCEPTION = {
+    "finding": "ECEL-FND-013",
+    "approved_on": "2026-11-29",
+    "valid_until": "2026-12-28",
+    "reason": SECRETS_DEFERRED,
+}
+CLOUD_CREDENTIALS = (
+    "AWS_ACCESS_KEY_ID", "AWS_SECRET_ACCESS_KEY", "AWS_SESSION_TOKEN", "AWS_PROFILE", "AWS_ROLE_ARN",
+    "AWS_WEB_IDENTITY_TOKEN_FILE", "AZURE_CLIENT_ID", "AZURE_CLIENT_SECRET", "AZURE_FEDERATED_TOKEN_FILE",
+    "ARM_CLIENT_ID", "ARM_CLIENT_SECRET", "ARM_USE_OIDC", "ACTIONS_ID_TOKEN_REQUEST_TOKEN",
+)
 SECRET_PATTERNS = {
     "private-key": r"-----BEGIN (?:[A-Z0-9]+ )*PRIVATE KEY(?: BLOCK)?-----",
     "aws-access-key-id": r"\b(?:AKIA|ASIA|ABIA|ACCA)[A-Z2-7]{16}\b",
@@ -626,8 +638,33 @@ def gate_structure(root, files, docs):
     return result(problems, checked=len(files))
 
 
+def secrets_deferred(environment=None, exception=None, today=None):
+    """Valida registro e validade temporal da exceção ECEL-FND-013; ausente, inválida, expirada ou com credencial cloud bloqueia."""
+    if not isinstance(exception, dict):
+        raise ValueError("Registro de exceção G07 ausente ou inválido")
+    for field in ("finding", "approved_on", "valid_until", "reason"):
+        if not isinstance(exception.get(field), str) or not exception[field].strip():
+            raise ValueError(f"Campo obrigatório ausente ou inválido na exceção G07: {field}")
+    try:
+        approved = date.fromisoformat(exception["approved_on"])
+        valid_until = date.fromisoformat(exception["valid_until"])
+    except ValueError as error:
+        raise ValueError(f"Data inválida no registro da exceção G07: {error}") from error
+    if approved > valid_until:
+        raise ValueError("Registro da exceção G07 com approved_on posterior a valid_until")
+    current = today or datetime.now(UTC).date()
+    if current > valid_until:
+        raise ValueError(f"Exceção {exception['finding']} expirou em {exception['valid_until']}; "
+                         "renovação automática é proibida")
+    env = os.environ if environment is None else environment
+    if any(env.get(name) for name in CLOUD_CREDENTIALS):
+        raise ValueError("Exceção ECEL-FND-013 cobre apenas execuções sem credenciais cloud")
+    return {"status": "DEFERRED", "reason": exception["reason"], "finding": exception["finding"],
+            "valid_until": exception["valid_until"]}
+
+
 def gate_secrets(root, files, docs):
-    """Controle compensatório (sem binário externo); o scanner completo permanece DEFERRED."""
+    """Controle compensatório (sem binário externo); o scanner completo permanece DEFERRED dentro da validade."""
     problems, scanned = [], 0
     for path in files:
         if not readable(root, path):
@@ -641,7 +678,8 @@ def gate_secrets(root, files, docs):
                     problems.append(f"{path}:{number}: {rule} (valor omitido)")
     if problems:  # Falhas reais nunca ficam escondidas pelo DEFERRED.
         return {"status": "FAIL", "problems": problems, "checked": scanned, "scope": "controle compensatório"}
-    return {"status": "DEFERRED", "reason": SECRETS_DEFERRED, "checked": scanned,
+    deferred = secrets_deferred(os.environ, SECRETS_EXCEPTION)
+    return {**deferred, "checked": scanned,
             "compensating": {"status": "PASS", "rules": sorted(SECRET_PATTERNS) + ["inline-suppression"]}}
 
 
