@@ -36,7 +36,7 @@ A estrutura de engenharia do repositório cresce por etapa:
 
 1. Homologar a execução do Quality Framework em GitHub Actions, sem credenciais cloud. Concluído por execução manual no template e no catálogo de módulos.
 2. Estabelecer a identidade AWS dedicada, a região, o orçamento e o lifecycle do primeiro LAB.
-3. Implementar o AWS-001 em incrementos, criando Shared Modules somente quando houver reúso real.
+3. Implementar o AWS-001 em incrementos, consumindo módulos versionados do catálogo `ecel-modules` e mantendo composições específicas no próprio LAB.
 4. Ampliar o catálogo para outros LABs AWS, Azure e multicloud a partir de objetivos concretos.
 
 As etapas representam dependências de execução, não novas fases de fundação.
