@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Evolução estratégica de `ARCH-REPO` para **Module-First Engineering**: o catálogo `ecel-modules` passa a evoluir de forma independente de LABs consumidores prévios, preservando a `ADR-015` (SemVer por repositório e consumo por SHA imutável) e o princípio *Just-in-Time Engineering* para novos LABs e composições específicas.
 - ADR-015 aceita em 05/12/2026: SemVer por repositório no catálogo de módulos, release somente de commit aprovado pelos Quality Gates do catálogo e consumo pelo SHA completo.
 
 ### Documentation & Governance CI

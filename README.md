@@ -13,8 +13,8 @@ Este repositório é a porta de entrada do programa e a fonte oficial de sua gov
 ### Princípios
 
 - **Foundations First, Not Foundations Forever:** a fundação existe para habilitar os LABs, não para crescer indefinidamente.
-- **Just-in-Time Engineering:** componentes surgem quando há um consumidor concreto.
-- **Incremental Shared Modules:** módulos Terraform compartilhados nascem de necessidades reais dos LABs.
+- **Just-in-Time Engineering:** novos LABs e composições específicas surgem quando há um objetivo ou consumidor concreto, sem expandir a fundação especulativamente (não impõe a implementação prévia de um LAB como condição para módulos do catálogo `ecel-modules`).
+- **Module-First Engineering:** o catálogo `ecel-modules` evolui de forma independente com módulos Terraform de padrão enterprise, orientados por capacidades tecnológicas, necessidades arquiteturais e benefícios concretos de reúso, segurança, governança e manutenção.
 - **Secure by Design:** dados sintéticos, Least Privilege, versões fixadas e findings sempre visíveis.
 
 ## Ecossistema ECEL
@@ -23,21 +23,22 @@ Este repositório é a porta de entrada do programa e a fonte oficial de sua gov
 flowchart LR
     GOV["ecel<br/>Governança e catálogo"]
     TPL["ecel-template<br/>Golden Path e Quality Framework"]
-    MOD["ecel-modules<br/>Shared Modules Terraform"]
-    LAB["ecel-aws-001-serverless-logistics<br/>Primeiro LAB"]
+    MOD["ecel-modules<br/>Catálogo Module-First"]
+    LAB["ecel-aws-001-serverless-logistics<br/>LAB AWS-001"]
     GOV -- padrões --> TPL
     GOV -- padrões --> MOD
     GOV -- catálogo --> LAB
     TPL -- scaffolding --> LAB
-    MOD -. módulos sob demanda .-> LAB
+    MOD -- módulos versionados --> LAB
 ```
 
 | Repositório | Responsabilidade |
 | --- | --- |
 | **ecel** (este repositório) | Governança, padrões de engenharia, roadmap e catálogo |
-| [ecel-template](https://github.com/RnN90/ecel-template) | Golden Path para criar LABs e Quality Framework |
-| [ecel-modules](https://github.com/RnN90/ecel-modules) | Catálogo incremental de módulos Terraform |
+| [ecel-template](https://github.com/RnN90/ecel-template) | Golden Path para criar repositórios e Quality Framework |
+| [ecel-modules](https://github.com/RnN90/ecel-modules) | Catálogo independente de módulos Terraform de padrão enterprise (Module-First) |
 | [ecel-aws-001-serverless-logistics](https://github.com/RnN90/ecel-aws-001-serverless-logistics) | AWS-001: Enterprise Serverless Logistics Platform |
+| [ecel-azure-001-serverless-logistics](https://github.com/RnN90/ecel-azure-001-serverless-logistics) | AZURE-001: Enterprise Serverless Logistics Platform |
 
 ## Catálogo de LABs
 
