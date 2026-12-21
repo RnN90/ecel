@@ -49,6 +49,15 @@ As etapas representam dependências de execução, não novas fases de fundaçã
 
 Uma nova entrada exige objetivo, consumidor, nível de complexidade, escopo e critérios de conclusão. Identificadores e repositórios não são criados apenas para preencher o catálogo.
 
+## Portfólio ECEL Enterprise
+
+Projetos corporativos (`project_type = "enterprise"`) seguem o princípio **Ephemeral Enterprise Architecture** definido nos [Engineering Standards](ENGINEERING_STANDARDS.md#projetos-ecel-enterprise-ephemeral-enterprise-architecture).
+
+| Projeto | Escopo principal | Provedores | Estado |
+| --- | --- | --- | --- |
+| Digital Commerce Enterprise Platform (DCEP) | Primeiro projeto oficial ECEL Enterprise, concebido desde o início para Deploy funcional completo, utilização, validação e Cleanup integral com reconciliação | Conforme arquitetura do projeto | Planejamento (Phase 01) |
+| AI Gateway Enterprise Platform | Próximo projeto estratégico do portfólio: Control Plane, Data Plane, LLM Gateway, MCP Gateway, MCP, Agent Runtime, Knowledge Bases, RAG, Embeddings, LiteLLM, Kong, Token Exchange, On-Behalf-Of, OPA, AI Security e governança multicloud, com Deploy, Operational Readiness, validação, Cleanup e reconciliação coordenados | AWS e Azure (desde a concepção inicial) | Registrado; implementação não iniciada |
+
 ## Cobertura preliminar de certificações
 
 | Capacidade | LAB | Evidência planejada |

@@ -107,12 +107,24 @@ A coluna Azure descreve equivalência de design; a implementação Azure corresp
 - Após o cleanup, audite resíduos nos serviços e regiões pertinentes, incluindo filas e DLQs, logs, artifacts, versões, snapshots, chaves e assinaturas de notificações. Recursos desconhecidos não são excluídos automaticamente.
 - Documente retenções intencionais e prazos de exclusão, como o período de exclusão de chaves KMS.
 
+### Projetos ECEL Enterprise (Ephemeral Enterprise Architecture)
+
+Projetos com perfil `project_type = "enterprise"` preservam os princípios de Deploy, Cleanup e reconciliação dos LABs ECEL sem alterar contratos ou workflows dos consumidores existentes (`AWS-001`, `AZURE-001`, `ecel-template` e `ecel-modules`) e sem criar um framework paralelo, adotando **Ephemeral Enterprise Architecture**:
+
+- **Premissa operacional:** artefatos de engenharia, código-fonte, documentação e automação são permanentes e evolutivos; ambientes de execução são temporários, reproduzíveis e integralmente descomissionáveis (não projetar ambientes de aplicação permanentemente ativos como premissa).
+- **Lifecycle obrigatório (9 etapas, executável repetidamente):** (1) Deploy automatizado, (2) Operational Readiness, (3) Utilização funcional do ambiente, (4) Hands-on e experimentação, (5) Architecture Validation, (6) Enterprise Acceptance, (7) Cleanup automatizado, (8) Reconciliação integral e (9) Reconstrução reproduzível.
+- **Deploy funcional:** `terraform apply` bem-sucedido não é critério suficiente de conclusão. O Deploy entrega a arquitetura integralmente funcional no escopo da release (infraestrutura cloud, networking, identidades e autorizações, plataforma de execução, workloads, microsserviços, APIs, frontend, persistência, schemas e migrations, mensageria, integrações, dados sintéticos, segurança, observabilidade, testes de prontidão, smoke tests e testes funcionais ponta a ponta), sem exigir configurações manuais posteriores para funcionalidades obrigatórias. Bootstrap administrativo autorizado permanece separado da execução operacional.
+- **Utilização e validação:** prever verificação por evidências objetivas de testes funcionais, APIs, integração, identidade e autorização, segurança, resiliência, Failure Injection controlada, recuperação, observabilidade, transações distribuídas, performance proporcional, consistência e Enterprise Acceptance.
+- **Cleanup integral e reconciliação:** remover todos os recursos efêmeros da execução (dependências, recursos gerenciados por Kubernetes, Load Balancers, discos, IPs, bancos de dados, mensageria, redes dedicadas, identidades e role assignments temporários, observabilidade, recursos criados por serviços gerenciados, órfãos, falhas parciais, cancelamentos, timeouts, falhas de destruição e recursos em soft-delete). Preservar o state enquanto existirem recursos ativos da execução e nunca remover infraestrutura compartilhada ou de outros projetos. Após o Cleanup, reconciliar Terraform state, inventário cloud, Resource IDs, ownership, tags, identificador único da execução, recursos gerenciados indiretamente, autorizações temporárias e evidências de destruição, com critério de sucesso de **zero recursos efêmeros residuais não autorizados** (registrando eventuais exceções técnicas de retenção obrigatória).
+- **Separação permanente vs. temporária:** diferenciar explicitamente artefatos permanentes de engenharia, bootstrap administrativo, backends de state autorizados, identidades operacionais autorizadas, infraestrutura efêmera, dados sintéticos e evidências de homologação. Qualquer recurso cloud persistente exige justificativa, autorização, inventário e contabilização explícitos, sem dependências persistentes pagas criadas silenciosamente.
+
 ## FinOps Standards
 
 - Nome lógico: `ecel-<provider>-<lab>-<environment>-<component>`, adaptado aos limites de cada serviço.
-- Tags obrigatórias em recursos cloud de LABs: `program=ECEL`, `lab_id`, `environment`, `owner`, `cost_center`, `data_classification=synthetic`; `managed_by` e `baseline_version` quando úteis. Projetos enterprise e plataformas substituem `lab_id` por `project_id` nas tags aplicáveis. Lifecycle sob demanda (On-Demand Infrastructure Lifecycle Management): a infraestrutura fica provisionada até o owner solicitar o cleanup, sem janela de execução, expiração ou destruição automática. Sem dados sensíveis em nomes ou tags.
-- Cada LAB documenta custos esperados em repouso e em atividade, premissas regionais, retenções técnicas (logs, filas, soft delete e saved plans), orçamento, alertas, método de cleanup solicitado pelo owner e auditoria de resíduos. Retenção técnica não é expiração operacional do LAB.
-- Free Tier não é premissa. Alertas de orçamento não são spending caps.
+- Tags obrigatórias em recursos cloud de LABs: `program=ECEL`, `lab_id`, `environment`, `owner`, `cost_center`, `data_classification=synthetic`; `managed_by` e `baseline_version` quando úteis. Projetos enterprise e plataformas substituem `lab_id` por `project_id` nas tags aplicáveis. Nos LABs (`project_type = "lab"`), aplica-se o lifecycle sob demanda (*On-Demand Infrastructure Lifecycle Management*): a infraestrutura fica provisionada até o owner solicitar o cleanup, sem janela de execução, expiração ou destruição automática. Sem dados sensíveis em nomes ou tags.
+- Projetos ECEL Enterprise (`project_type = "enterprise"`) incorporam obrigatoriamente: custo por execução, custo por hora, duração máxima, TTL, ownership, expiração, cleanup de contingência, limites de capacidade, estimativa de custos antes do Deploy e reconciliação financeira posterior, priorizando ambientes efêmeros em vez de ambientes persistentemente ativos.
+- Cada LAB ou projeto documenta custos esperados em repouso e em atividade, premissas regionais, retenções técnicas (logs, filas, soft delete e saved plans), orçamento, alertas, método de cleanup e auditoria de resíduos. Retenção técnica não é expiração operacional.
+- Free Tier não é premissa. Alertas de orçamento não são spending caps e não interrompem automaticamente o faturamento.
 - Limites de retenção, concorrência, retries e consumo de tokens de IA derivam de requisitos reais.
 
 ## Metadata de Projeto, Perfis e Compatibilidade
@@ -122,7 +134,7 @@ O schema normativo de metadata (`schema_version = 2`, mantido oficialmente no [e
 | Perfil (`project_type`) | Finalidade | Base comum (`schema_version = 2`, `program`, `project_type`, `project_id`, `owner`, `data_classification = "synthetic"`) | Atributos de deployment / FinOps (`environment`, `cost_center`, `budget_usd > 0`, `region` ou `regions`) | `lab_id` |
 | --- | --- | --- | --- | --- |
 | `lab` | LABs educacionais (ex.: `AWS-001`, `AZURE-001`) | Obrigatório | Obrigatório | Obrigatório |
-| `enterprise` | Projetos corporativos (ex.: `ECEL — AI Gateway Enterprise Platform`) | Obrigatório | Obrigatório | Proibido |
+| `enterprise` | Projetos corporativos (ex.: `DCEP`, `ECEL — AI Gateway Enterprise Platform`) | Obrigatório | Obrigatório | Proibido |
 | `platform` | Plataformas compartilhadas e fundações | Obrigatório | Obrigatório | Proibido |
 | `module-catalog` | Catálogos independentes de módulos Terraform (`ecel-modules`) | Obrigatório | Não exigido | Proibido |
 
