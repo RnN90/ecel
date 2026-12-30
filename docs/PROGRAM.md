@@ -55,8 +55,26 @@ Projetos corporativos (`project_type = "enterprise"`) seguem o princípio **Ephe
 
 | Projeto | Escopo principal | Provedores | Estado |
 | --- | --- | --- | --- |
-| Digital Commerce Enterprise Platform (DCEP) | Primeiro projeto oficial ECEL Enterprise, concebido desde o início para Deploy funcional completo, utilização, validação e Cleanup integral com reconciliação | Conforme arquitetura do projeto | Planejamento (Phase 01) |
+| Digital Commerce Enterprise Platform (DCEP) | Primeiro projeto oficial ECEL Enterprise, concebido desde o início para Deploy funcional completo, utilização, validação e Cleanup integral com reconciliação | Azure | v1.0.0, encerrado em 30/12/2026 ([registro](#registro-dcep-v100)) |
 | AI Gateway Enterprise Platform | Próximo projeto estratégico do portfólio: Control Plane, Data Plane, LLM Gateway, MCP Gateway, MCP, Agent Runtime, Knowledge Bases, RAG, Embeddings, LiteLLM, Kong, Token Exchange, On-Behalf-Of, OPA, AI Security e governança multicloud, com Deploy, Operational Readiness, validação, Cleanup e reconciliação coordenados | AWS e Azure (desde a concepção inicial) | Registrado; implementação não iniciada |
+
+### Registro: DCEP v1.0.0
+
+| Campo | Valor |
+| --- | --- |
+| Identificação | Digital Commerce Enterprise Platform (DCEP), `enterprise-001`, `project_type = "enterprise"` |
+| Repositório | `RnN90/ecel-digital-commerce-enterprise-platform` (privado) |
+| Release | `v1.0.0`, commit `1e0682a0f1375b6ae7eb2571fca41e101f5a9d67` |
+| Arquitetura | Cloud-native em Azure: AKS privado, API Management, Cosmos DB, Event Grid e Service Bus |
+| Ciclo de vida | Efêmero: Deploy, validação, Cleanup e reconciliação a cada execução; nenhum runtime ativo |
+| Módulos consumidos | `ecel-modules` `v0.7.0`, commit `eb7ef968ee47007cc23da8a1647dc3256b9f88de`: `aks-cluster`, `apim-standard-v2`, `cosmos-sql-serverless`, `event-grid-servicebus` e `log-analytics-app-insights`. O consumo não altera a maturidade dos módulos |
+| Enterprise Acceptance | Aprovado em 30/12/2026, em duas execuções completas com zero resíduos não autorizados, e aceite humano de 16 em 16 itens |
+| Portabilidade | `PORTABILITY VALIDATED`, `CLEAN CLONE VALIDATED` e `CLOUD LIFECYCLE VALIDATED`. Não houve reprodução por outro operador |
+| Fases | 01 a 06 encerradas |
+| Risco residual | Um, aceito pelo proprietário só para esta versão e registrado nas decisões de arquitetura do repositório do projeto |
+| Custo | Reconciliação financeira pendente da publicação dos valores pelo Azure |
+| Dependência permanente | Shared PKI do programa, autorizada e mantida à parte |
+| Hands-on | 24 laboratórios disponíveis no repositório do projeto |
 
 ## Cobertura preliminar de certificações
 

@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- `docs/PROGRAM.md`: registrados a release `v1.0.0` e o encerramento formal do **Digital Commerce Enterprise Platform (DCEP)** em 30/12/2026.
 - `docs/ENGINEERING_STANDARDS.md` e `docs/PROGRAM.md`: incorporada a diretriz obrigatória **Ephemeral Enterprise Architecture** para projetos `project_type = "enterprise"` (lifecycle em 9 etapas, Deploy funcional, validação, Cleanup integral, reconciliação, separação permanente vs. temporária e FinOps com TTL/custo por execução/reconciliação financeira), preservando integralmente os contratos e workflows dos LABs existentes, além do registro de portfólio do **Digital Commerce Enterprise Platform (DCEP)** e do **AI Gateway Enterprise Platform** (AWS + Azure, implementação não iniciada).
 - `docs/ENGINEERING_STANDARDS.md`: formalizado o modelo genérico de metadata (`schema_version = 2`) com os perfis `lab`, `enterprise`, `platform` e `module-catalog`, `lab_id` condicional ao perfil `lab`, separação de camadas e adoção opt-in para consumidores legados (Plan 02.2).
 - Formalizadas até `2027-03-19` (UTC), com revisões intermediárias em `2027-01-19` e `2027-02-19` (sem renovação automática), as aceitações temporárias de risco `ECEL-FND-013`, `DECISION-06` e `AVD-AZU-0010`; `G07` atualizado com validação temporal UTC e testes de expiração.
